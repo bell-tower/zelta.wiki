@@ -1,4 +1,4 @@
-# NAME
+## NAME
 
 zelta sync, zsync, zpull - Efficiently replicate a ZFS volume.
 
