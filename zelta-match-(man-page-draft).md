@@ -50,6 +50,7 @@ zelta match -v user@remote_host:tank/source_dataset user2@remote_host2:tank/targ
 
 ```sh
 zelta match -d2 backuphost:rust101/Backups rust000/Backups
+```
 
 **Dry Run:** Display the `zfs list` commands without executing them.
 
