@@ -1,6 +1,4 @@
-#Welcome to the zelta wiki!
-
-## FAQ
+# FAQ
 
 
 ### Can I use zelta without installing?
