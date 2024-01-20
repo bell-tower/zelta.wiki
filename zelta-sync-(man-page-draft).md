@@ -16,6 +16,14 @@ zelta sync, zsync, zpull - Efficiently replicate a ZFS volume.
 
 Unlike manually working with `zfs send | zfs receive`, `zelta sync` will walk though child snapshots to ensure they are synced efficiently as well, even if snapshots are not consistent between the source and target. This is important for ensuring safe replication for volume trees with varying snapshot policies.
 
+The default send/receive default flags can be changed in `zelta.env`:
+```sh
+ZELTA_SEND_FLAGS="-Lcp"
+ZELTA_RECEIVE_FLAGS="-ux mountpoint"
+ZELTA_INTR_FLAGS="-i"
+ZELTA_DEPTH=""
+```
+
 
 ## OPTIONS
 
