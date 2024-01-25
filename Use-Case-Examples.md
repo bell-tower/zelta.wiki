@@ -1,4 +1,19 @@
-## Example: Keep the instances on two servers in sync regardless of which server the instance is running on.
+# Back up one local pool to another
+
+Given a precious pool called `zroot` and a secondary pool called `opt`:
+
+```sh
+zelta backup zroot opt/Backups/zroot
+```
+
+To perform this action every night at midnight, put the same command in cron via `crontab -e`:
+
+```
+@daily zelta backup zroot opt/Backups/zroot
+```
+
+
+# Example: Keep the instances on two servers in sync regardless of which server the instance is running on (automatic instance migration)
 
 A server called zelta-test-1 has 4 jails in `zroot/jail`. We want them to sync to `zelta-test-2:zroot/jail` bidirectionally, based on where the jail is started. This example is an attempt to provide the minimum code to do that.
 
