@@ -45,7 +45,7 @@ zelta
 ```
 
 
-# Usage
+## Usage
 
 Run the `sentinel` process frequently to keep the servers in sync to optimize for your expected RPO.
 
