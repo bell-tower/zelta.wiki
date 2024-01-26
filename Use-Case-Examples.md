@@ -89,9 +89,9 @@ Using the `readonly` flag or unmounting volumes before the final sync ensure tha
 After performing the first sync, using `zelta sync` or `zelta policy` to continue frequent replication between hosts will further reduce the time and stress required to perform these actions. We recommend process be implemented in addition to, not a replacement for, your overall local and remote backup procedures.
 
 
-# Creating Visualizations Using Zelta Policy Run Output (With SQLite and Grafana)
+# Creating Visualizations With Grafana
 
-Using `zelta sync`'s JSON output mode, it's easy to create various backup visualizations in Grafana. These can be helpful for getting an overview of smaller bottlenecks that would be otherwise difficult to monitor, and provide early warnings for hosts that are slow to list and need to be pruned. The following examples were creating using a subset of Bell Tower's production backups. To make this happen:
+Using `zelta`'s JSON output mode, it's easy to create various backup visualizations in Grafana. These can be helpful for getting an overview of smaller bottlenecks that would be otherwise difficult to monitor, and provide early warnings for hosts that are slow to list and need to be pruned. The following examples were creating using a subset of Bell Tower's production backups. To make this happen:
 * Use `zelta -j` or the `JSON: 1` option in the policy.
 * Redirect Zelta's cron output to a JSON log.
 * Import the JSON into an SQLite database.
