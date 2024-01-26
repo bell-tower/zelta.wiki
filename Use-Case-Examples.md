@@ -15,6 +15,8 @@ To perform this action every night at midnight, put the same command in cron via
 
 # Safely migrate a VM or container instance (failover and failback)
 
+This example describes the process of performing moving a VM between twin hosts. Zelta reduces the number of commands needed versus using `ssh` and additional `zfs` commands manually and will help you avoid common pitfalls in a failover/failback process. This example is expanded upon below in the `Automatic Instance Migration` use case example. Once set up, the failover/failback requires 5 commands to perform safely that can be easily be added to part of your vm/instance control scripts. *To-do: A soon-to-be-added `zelta sync -s` switch will snapshot a pool only if it has been written to since its last snapshot, which will provide an additional safety check before starting a host.`
+
 ### Prepare for a fast failover
 
 In this example, we have a pair of twin hosts, `host1` and `host2`, with similar configurations:
@@ -24,7 +26,7 @@ In this example, we have a pair of twin hosts, `host1` and `host2`, with similar
 * An account called `twin` is on both systems with ssh access between the two systems and `zfs allow` permissions for `send,snapshot,hold,receive,mount,create,snapshot,readonly` and any local permission set on VM volume and sub volume.
 * Zelta will be installed for user `twin` on `host1`.
 * The VMs contain their configuration files within the VM's parent volume. If this is not the case in your setup, it's recommend the instance configurations be kept up to date on both twin hosts.
-* In this example we'll use `vm stop` and `vm start` as the names of our control scripts.
+* In this example we'll use `vm stop` and `vm start` as the names of our control scripts which start and stop the hypervisor process.
 
 Review the list above and be sure to double check `ssh` access for the `twin` user (preferably via key, without a password) and critical `zfs allow` permissions are set. You likely will need `compress,volmode,recordsize` or other permissions to replicate a variety of VMs. No destructive permissions are required for the proposed workflow.
 
@@ -80,9 +82,11 @@ sudo zfs set readonly=off ssd1/vm/win11.belltower.atlantis2
 sudo vm start win11.belltower.atlantis2
 ```
 
-### Further considerations
+### Conclusion
 
 Using the `readonly` flag or unmounting volumes before the final sync ensure that syncing can be performed between hosts without requiring a `zfs rollback`. Consider adding VM control scripts including `readonly` checks to ensure this is maintained in a disciplined way by your system administrators.
+
+After performing the first sync, using `zelta sync` or `zelta policy` to continue frequent replication between hosts will further reduce the time and stress required to perform these actions. We recommend process be implemented in addition to, not a replacement for, your overall local and remote backup procedures.
 
 
 # Creating Visualizations Using Zelta Policy Run Output (With SQLite and Grafana)
