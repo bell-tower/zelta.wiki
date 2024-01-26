@@ -87,7 +87,7 @@ And here's a visualization of the cumulative time consumed for each replication 
 
 ```sql
 SELECT
-  REPLACE(json_extract(json_data, '$.targetVolume'), 'outerspace/Backups/', '') as Volume,
+  REPLACE(json_extract(json_data, '$.targetVolume'), 'rustpool/Backups/', '') as Volume,
   (sum(json_extract(json_data, '$.endTime')) - sum(json_extract(json_data, '$.startTime'))) as TotalTime
 FROM data
 WHERE
