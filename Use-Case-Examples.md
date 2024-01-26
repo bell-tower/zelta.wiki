@@ -13,6 +13,78 @@ To perform this action every night at midnight, put the same command in cron via
 ```
 
 
+# Safely migrate a VM or container instance (failover and failback)
+
+### Prepare for a fast failover
+
+In this example, we have a pair of twin hosts, `host1` and `host2`, with similar configurations:
+* `host1` has a pool called `ssd1` currently running a VM called `win11.belltower.atlantis2`.
+* `host2` has a pool called `ssd2`, with a hypervisor configuration which can also load a VM beneath this volume.
+* Virtual bridging configurations are identical between the systems, e.g., a bridge named `lan` is available on both systems linked to the same physical switch or VLAN.
+* An account called `twin` is on both systems with ssh access between the two systems and `zfs allow` permissions for `send,snapshot,hold,receive,mount,create,snapshot,readonly` and any local permission set on VM volume and sub volume.
+* Zelta will be installed for user `twin` on `host1`.
+* The VMs contain their configuration files within the VM's parent volume. If this is not the case in your setup, it's recommend the instance configurations be kept up to date on both twin hosts.
+* In this example we'll use `vm stop` and `vm start` as the names of our control scripts.
+
+Review the list above and be sure to double check `ssh` access for the `twin` user (preferably via key, without a password) and critical `zfs allow` permissions are set. You likely will need `compress,volmode,recordsize` or other permissions to replicate a variety of VMs. No destructive permissions are required for the proposed workflow.
+
+### Perform the initial sync
+
+To minimize downtime perform the initial sync while our VM is still running on `host1`. We'll use the `zelta sync -S` flag to make a snapshot and replicate it to `host2`.
+
+```sh
+myuser% sudo su - twin
+twin% zelta sync -Sm ssd1/vm/win11.belltower.atlantis2 host2:ssd2/vm/win11.belltower.atlantis2
+snapshot created: ssd1/vm/win11.belltower.atlantis2@2024-01-26_09.43.08
+36G sent, 1/1 streams received in 29.88 seconds
+```
+
+### Perform the failover
+
+To reduce downtime as much as possible, we'll use the following workflow:
+* Perform another online sync from `host1` to `host2`.
+* Shut down the VM on `host1`.
+* Set `readonly` permissions the VM to prevent further writes. (At Bell Tower, we also unmount the VM.)
+* Perform a final sync to `host2`
+* Boot on `host2`.
+
+For simplicity, we will assume you are running as an account with full `sudo` privileges and will run `vm` and `zfs` commands as `root`.
+
+On `host1`:
+```sh
+sudo -u twin zelta sync -S ssd1/vm/win11.belltower.atlantis2 host2:ssd2/vm/win11.belltower.atlantis2
+sudo vm stop win11.belltower.atlantis2
+sudo zfs set readonly=on ssd1/vm/win11.belltower.atlantis2
+sudo -u twin zelta sync -S ssd1/vm/win11.belltower.atlantis2 host2:ssd2/vm/win11.belltower.atlantis2
+```
+
+On `host2`:
+```sh
+sudo zfs set readonly=off ssd2/vm/win11.belltower.atlantis2
+sudo zfs mount ssd1/vm/win11.belltower.atlantis2
+sudo vm start win11.belltower.atlantis2
+```
+
+### Failing back
+
+On `host2`:
+```sh
+sudo vm stop win11.belltower.atlantis2
+sudo zfs set readonly=on ssd2/vm/win11.belltower.atlantis2
+```
+
+On `host1`:
+```sh
+sudo -u twin zelta sync -S host2:ssd2/vm/win11.belltower.atlantis2 ssd1/vm/win11.belltower.atlantis2
+sudo zfs set readonly=off ssd1/vm/win11.belltower.atlantis2
+sudo vm start win11.belltower.atlantis2
+```
+
+### Further considerations
+
+Using the `readonly` flag or unmounting volumes before the final sync ensure that syncing can be performed between hosts without requiring a `zfs rollback`. Consider adding VM control scripts including `readonly` checks to ensure this is maintained in a disciplined way by your system administrators.
+
+
 # Creating Visualizations Using Zelta Policy Run Output (With SQLite and Grafana)
 
 Using `zelta sync`'s JSON output mode, it's easy to create various backup visualizations in Grafana. These can be helpful for getting an overview of smaller bottlenecks that would be otherwise difficult to monitor, and provide early warnings for hosts that are slow to list and need to be pruned. The following examples were creating using a subset of Bell Tower's production backups. To make this happen:
