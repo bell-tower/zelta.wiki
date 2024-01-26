@@ -13,7 +13,96 @@ To perform this action every night at midnight, put the same command in cron via
 ```
 
 
-# Example: Keep the instances on two servers in sync regardless of which server the instance is running on (automatic instance migration)
+# Creating Visualizations Using Zelta Policy Run Output (With SQLite and Grafana)
+
+Using `zelta sync`'s JSON output mode, it's easy to create various backup visualizations in Grafana. These can be helpful for getting an overview of smaller bottlenecks that would be otherwise difficult to monitor, and provide early warnings for hosts that are slow to list and need to be pruned. The following examples were creating using a subset of Bell Tower's production backups. To make this happen:
+* Use `zelta -j` or the `JSON: 1` option in the policy.
+* Redirect Zelta's cron output to a JSON log.
+* Import the JSON into an SQLite database.
+* Visualize the SQLite database(s) in Grafana.
+
+## Graph Examples
+<img width="567" alt="Screenshot 2024-01-25 at 10 40 39 PM" src="https://github.com/bellhyve/zelta/assets/76711576/b97e7af2-075b-4554-92fe-7f3a1fc76529">
+<img width="652" alt="Screenshot 2024-01-25 at 10 40 51 PM" src="https://github.com/bellhyve/zelta/assets/76711576/79d90e32-4ee7-457a-95cd-fab27a2c0f6e">
+
+## Setting Up SQLite
+
+Here's some example Python code for importing the Zelta Policy output into a new or existing SQLite database.
+
+```python
+import json
+import sqlite3
+import sys
+
+def read_json_objects(file):
+    obj_str = ''
+    depth = 0
+    for line in file:
+        for ch in line:
+            if ch == '{':
+                depth += 1
+            if depth > 0:
+                obj_str += ch
+            if ch == '}':
+                depth -= 1
+                if depth == 0:
+                    yield obj_str
+                    obj_str = ''
+
+# Connect to SQLite database
+conn = sqlite3.connect(sys.argv[2])
+cursor = conn.cursor()
+
+# Create a table
+cursor.execute('''CREATE TABLE IF NOT EXISTS data (json_data TEXT)''')
+
+# Read and insert JSON data from file
+with open(sys.argv[1], 'r') as file:
+    for json_obj_str in read_json_objects(file):
+        try:
+            json_object = json.loads(json_obj_str)
+            cursor.execute("INSERT INTO data (json_data) VALUES (?)", [json.dumps(json_object)])
+        except json.JSONDecodeError as e:
+            print(f"Error decoding JSON: {e}")
+
+# Commit changes and close the connection
+conn.commit()
+conn.close()
+```
+
+## Setting Up Grafana
+
+Be sure to capture Time appropriately so you can zoom in and out based on time. Here's an example visualization of a `BACKUP_ROOT` called `rust pool/Backups`:
+
+```sql
+SELECT
+  json_extract(json_data, '$.startTime') as Time,
+  REPLACE(json_extract(json_data, '$.targetVolume'), 'rustpool/Backups/', '') as Volume,
+  json_extract(json_data, '$.replicationSize') as ""
+FROM data
+ORDER BY Time
+```
+
+And here's a visualization of the cumulative time consumed for each replication over the selected date range:
+
+```sql
+SELECT
+  REPLACE(json_extract(json_data, '$.targetVolume'), 'outerspace/Backups/', '') as Volume,
+  (sum(json_extract(json_data, '$.endTime')) - sum(json_extract(json_data, '$.startTime'))) as TotalTime
+FROM data
+WHERE
+  json_extract(json_data, '$.startTime') >= ${__from:date:seconds} AND
+  json_extract(json_data, '$.startTime') <=  ${__to:date:seconds}
+GROUP by Volume
+ORDER by TotalTime DESC
+``` 
+
+
+# Automatic Instance Migration
+
+This is a proof of concept for providing a warm failover scenario simply by setting the appropriate ZFS properties. Snapshots are only taken, and replications are performed, only on the host where the instance is running. By avoiding snapshots unless a `written` property has been incremented, and keeping the `readonly` property set for the offline replica, a "split brain" scenario is impossible.
+
+### Setup
 
 A server called zelta-test-1 has 4 jails in `zroot/jail`. We want them to sync to `zelta-test-2:zroot/jail` bidirectionally, based on where the jail is started. This example is an attempt to provide the minimum code to do that.
 
