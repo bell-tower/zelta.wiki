@@ -1,15 +1,63 @@
-# Back up one local pool to another
+# Back Up a Local Pool
 
-Given a precious pool called `zroot` and a secondary pool called `opt`:
+Given a precious pool called `tank` and a secondary pool called `sink`:
 
 ```sh
-zelta backup zroot opt/Backups/zroot
+zelta backup tank sink/Backups/tank
 ```
 
-To perform this action every night at midnight, put the same command in cron via `crontab -e`:
+The above command will create a dated snapshot of the pool `tank` and replicate it recursively to `sink/Backups/tank`. To perform this action every night at midnight, put the same command in cron via `crontab -e`:
 
 ```
-@daily zelta backup zroot opt/Backups/zroot
+@daily zelta backup tank sink/Backups/tank
+```
+
+You can also make a remote backup via `ssh` by defining an endpoint and volume in the format `[user@]host:target/volume`,  For example: 
+```sh
+zelta backup tank backup@remote.host:sink/Backups/tank`
+```
+
+
+# Confirm Matching Replicas
+
+We frequently use `zelta match` to identify if a replica is up to date. To confirm the backup in the first example is complete, you can run the following:
+
+```sh
+% zelta backup tank sink/Backups/tank
+target has latest source snapshot: @2024-01-26_14.38.15
+target has latest source snapshot: @/ROOT2024-01-26_14.38.15
+...
+```
+
+If you see `target has latest source snapshot`, everything is up to date. Otherwise, `zelta match`'s output can help you evaluate your replica's status and decide what to do next. Some responses are:
+* `guid mismatch on: @...`: Snapshots were taken on both the source and target and must be resolved before replicating. Consider making a new replica with `zelta backup` or carefully use `zfs rollback`, and check your snapshot policy on the source and target.
+* `need snapshot for source: ...`: Your volume tree is "Swiss cheesed" with missing snapshots so it cannot be replicated safely with `zelta sync`'s default mode. But using `zelta backup` or `zelta sync -S` will create a snapshot for you and perform the replication.
+* `no source snapshots found` or `invalid target`: These messages often appear when entering the source endpoint/volume name incorrectly.
+
+
+# Review a Backup
+
+Zelta does not assume that backups will be writeable. For recovery, always first consider retrieving backup files in the `.zfs/snapshot` directory on your source/primary replica as a potentially safe and efficient recovery option. However, depending on security concerns, disaster recovery, and DR testing scenarios, it will be most necessary to work with a writeable temporary clone of the backup, which consumes almost no additional space on the pool. Use the `zelta sync -c` command to create this environment.
+```sh
+zelta sync -c sink/Backups/tank sink/temp/cloned-tank`
+```
+
+Consider naming the clones clearly to remind you that they can be safely deleted. When done with the clones, you can destroy them with a privileged user without affecting your backup:
+```sh
+zfs destroy -r sink/temp/cloned-tank`
+```
+
+
+# Use ZFS's Native `zfs send -R`
+
+Although you will likely find `zelta sync -I` or `zelta backup` more complete and useful, using `zfs send -R` for both new and updated streams can be much faster because fewer snapshots need to be listed before computing the replication stream. If you're confident you're always using recursive snapshots consistently, use:
+```sh
+zelta sync -R -d1 tank sink/Backups/tank
+```
+
+You can also instruct Zelta sync to only create a new snapshot if new data has been written to the source volume:
+```sh
+zelta sync -sRd1 tank sink/Backups/tank
 ```
 
 
@@ -92,7 +140,7 @@ After performing the first sync, using `zelta sync` or `zelta policy` to continu
 # Creating Visualizations With Grafana
 
 Using `zelta`'s JSON output mode, it's easy to create various backup visualizations in Grafana. These can be helpful for getting an overview of smaller bottlenecks that would be otherwise difficult to monitor, and provide early warnings for hosts that are slow to list and need to be pruned. The following examples were creating using a subset of Bell Tower's production backups. To make this happen:
-* Use `zelta -j` or the `JSON: 1` option in the policy.
+* Use `zelta -j` or the `JSON: 1` sinkion in the policy.
 * Redirect Zelta's cron output to a JSON log.
 * Import the JSON into an SQLite database.
 * Visualize the SQLite database(s) in Grafana.
@@ -180,15 +228,15 @@ This is a proof of concept for providing a warm failover scenario simply by sett
 
 ### Setup
 
-A server called zelta-test-1 has 4 jails in `zroot/jail`. We want them to sync to `zelta-test-2:zroot/jail` bidirectionally, based on where the jail is started. This example is an attempt to provide the minimum code to do that.
+A server called zelta-test-1 has 4 jails in `tank/jail`. We want them to sync to `zelta-test-2:tank/jail` bidirectionally, based on where the jail is started. This example is an attempt to provide the minimum code to do that.
 
 ### zelta.conf
 ```yaml
 LetsGo:
   zelta-test-1:
-  - zroot/jail: zelta-test-2:zroot/jail
+  - tank/jail: zelta-test-2:tank/jail
   zelta-test-2:
-  - zroot/jail: zelta-test-1:zroot/jail
+  - tank/jail: zelta-test-1:tank/jail
 ```
 
 ### sentinel.sh
@@ -196,7 +244,7 @@ LetsGo:
 This script could be run on either of the servers, or a third "tie breaker" server that could handle exceptions.
 
 ```sh
-INSTANCES="zroot/jail/inst1 zroot/jail/inst2 zroot/jail/inst3 zroot/jail/inst4"
+INSTANCES="tank/jail/inst1 tank/jail/inst2 tank/jail/inst3 tank/jail/inst4"
 RETENTION_POLICY='--2d'
 TIME_FORMAT='date +%Y-%m-%d_%H.%M.%S'
 SNAP=$($TIME_FORMAT)$RETENTION_POLICY
@@ -212,7 +260,7 @@ zelta
 
 ## Usage
 
-Run the `sentinel` process frequently to keep the servers in sync to optimize for your expected RPO.
+Run the `sentinel` process frequently to keep the servers in sync to sinkimize for your expected RPO.
 
 To safely cutover a VM or container, unmounting it after shutting down. Once unmounted or set to readonly, run your `sentinel` manually to snapshot and sync one last time.
 
@@ -230,19 +278,19 @@ Zelta is able to thread the changes back and forth successfully, regardless of w
 ```sh
 LetsGo
   zelta-test-1
-    zroot/jail: 234K: ✔ transferred in 1.78s
+    tank/jail: 234K: ✔ transferred in 1.78s
   zelta-test-2
-    zroot/jail: 32K: ✔ transferred in 0.57s
+    tank/jail: 32K: ✔ transferred in 0.57s
 LetsGo
   zelta-test-1
-    zroot/jail: 238K: ✔ transferred in 1.82s
+    tank/jail: 238K: ✔ transferred in 1.82s
   zelta-test-2
-    zroot/jail: 78K: ✔ transferred in 0.65s
+    tank/jail: 78K: ✔ transferred in 0.65s
 LetsGo
   zelta-test-1
-    zroot/jail: 234K: ✔ transferred in 1.7s
+    tank/jail: 234K: ✔ transferred in 1.7s
   zelta-test-2
-    zroot/jail: 78K: ✔ transferred in 0.63s
+    tank/jail: 78K: ✔ transferred in 0.63s
 ```
 
 
