@@ -146,8 +146,8 @@ Using `zelta`'s JSON output mode, it's easy to create various backup visualizati
 * Visualize the SQLite database(s) in Grafana.
 
 ## Graph Examples
-<img width="567" alt="Screenshot 2024-01-25 at 10 40 39 PM" src="https://github.com/bellhyve/zelta/assets/76711576/b97e7af2-075b-4554-92fe-7f3a1fc76529">
-<img width="652" alt="Screenshot 2024-01-25 at 10 40 51 PM" src="https://github.com/bellhyve/zelta/assets/76711576/79d90e32-4ee7-457a-95cd-fab27a2c0f6e">
+<img width="50%" alt="Bandwidth Line Graph Example" src="https://github.com/bellhyve/zelta/assets/76711576/b97e7af2-075b-4554-92fe-7f3a1fc76529">
+<img width="50%" alt="Cumulative Replication Time Chart" src="https://github.com/bellhyve/zelta/assets/76711576/79d90e32-4ee7-457a-95cd-fab27a2c0f6e">
 
 ## Setting Up SQLite
 
