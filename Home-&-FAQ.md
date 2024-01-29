@@ -1,31 +1,34 @@
 # FAQ
 
+### If my pool has a colon `:` in its name, how can I replicate it with Zelta?
 
-### Can I use zelta without installing?
+The first colon (before a `/` or space) will be interpreted as a host name. Prefix the hostname with **localhost:**, e.g., `localhost:my:pool:name`, and Zelta will do the right thing.
 
-You bet! `cd zelta` or into the downloaded repo directory and run your shell's equivalent of:
+ 
+### Can I use Zelta without installing it globally?
+
+You bet! `cd zelta` or your downloaded repo directory and run:
+
+```sh
+./install.sh
+```
+
+The installer will give a chance to see proposed installation directories before installing. To change the target locations, simply export the environment variables accordingly and rerun `./install.sh`. You can also run it directly out of the repo directory with:
 
 ```sh
 export PATH=`pwd`/bin:$PATH
 export ZELTA_SHARE=`pwd`/share/zelta
 ```
 
-Or add something like the above to your backup user's shell RC.
 
-
-### How do I stop gawk from complaining about quotes and close commands?
-
-This may be fixed in the `dev` branch, but many systems could benefit from:
-
-`export AWK='awk'`
+### ~~How do I stop gawk from complaining about quotes and close commands?~~
+Fixed.
 
 
 ### How do I ensure I always get the most possible snapshots from both incremental and new backups?
 
-Interactively, use `zelta sync -IR`. For the Zelta backup policy, use:
+Interactively, use `zelta sync -I`, or `zelta backup` to take a snapshot first. For the Zelta backup policy, use:
 
 ```yaml
-REPLICATE: 1
 INTERMEDIATE: 1
-# Do not set DEPTH to check for new children
 ```
