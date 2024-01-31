@@ -1,6 +1,6 @@
 ## NAME
 
-zelta replicate, zelta backup, zelta sync - Efficiently replicate a ZFS volume.
+zelta replicate, zelta backup, zelta sync - Efficiently replicate a ZFS dataset.
 zelta clone - Clone a dataset tree.
 
 ## SYNOPSIS
@@ -34,7 +34,7 @@ See the `zelta.env` example file for more detail.
 
 **-n** Run with dry run mode. Don't replicate, but show `zfs` commands that would be run and report expected transfer sizes.
 
-**-j** Produce JSON output for the replication job, suppressing all other output. Stream names and error messages will be included in lists inside the JSON block. Incremental streams will be listed in the format: *@earliest-snapshot::volume@latest-snapshot*
+**-j** Produce JSON output for the replication job, suppressing all other output. Stream names and error messages will be included in lists inside the JSON block. Incremental streams will be listed in the format: *@earliest-snapshot::dataset@latest-snapshot*
 
 **-p** Attempt to use a progress viewer. `pv` will be used by default, otherwise `dd status=progress` will be used.
 
