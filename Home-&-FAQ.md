@@ -19,16 +19,3 @@ The installer will give a chance to see proposed installation directories before
 export PATH=`pwd`/bin:$PATH
 export ZELTA_SHARE=`pwd`/share/zelta
 ```
-
-
-### ~~How do I stop gawk from complaining about quotes and close commands?~~
-Fixed.
-
-
-### How do I ensure I always get the most possible snapshots from both incremental and new backups?
-
-Interactively, use `zelta sync -I`, or `zelta backup` to take a snapshot first. For the Zelta backup policy, use:
-
-```yaml
-INTERMEDIATE: 1
-```
