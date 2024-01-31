@@ -12,7 +12,7 @@ The above command will create a dated snapshot of the pool `tank` and replicate 
 @daily zelta backup tank sink/Backups/tank
 ```
 
-You can also make a remote backup via `ssh` by defining an endpoint and volume in the format `[user@]host:target/volume`,  For example: 
+You can also make a remote backup via `ssh` by defining an endpoint and dataset in the format `[user@]host:target/dataset`,  For example: 
 ```sh
 zelta backup tank backup@remote.host:sink/Backups/tank`
 ```
@@ -31,8 +31,8 @@ target has latest source snapshot: @/ROOT2024-01-26_14.38.15
 
 If you see `target has latest source snapshot`, everything is up to date. Otherwise, `zelta match`'s output can help you evaluate your replica's status and decide what to do next. Some responses are:
 * `guid mismatch on: @...`: Snapshots were taken on both the source and target and must be resolved before replicating. Consider making a new replica with `zelta backup` or carefully use `zfs rollback`, and check your snapshot policy on the source and target.
-* `need snapshot for source: ...`: Your volume tree is "Swiss cheesed" with missing snapshots so it cannot be replicated safely with `zelta sync`'s default mode. But using `zelta backup` or `zelta sync -S` will create a snapshot for you and perform the replication.
-* `no source snapshots found` or `invalid target`: These messages often appear when entering the source endpoint/volume name incorrectly.
+* `need snapshot for source: ...`: Your dataset tree is "Swiss cheesed" with missing snapshots so it cannot be replicated safely with `zelta sync`'s default mode. But using `zelta backup` or `zelta sync -S` will create a snapshot for you and perform the replication.
+* `no source snapshots found` or `invalid target`: These messages often appear when entering the source endpoint/dataset name incorrectly.
 
 
 # Review a Backup
@@ -55,7 +55,7 @@ Although you will likely find `zelta sync -I` or `zelta backup` more complete an
 zelta sync -R -d1 tank sink/Backups/tank
 ```
 
-You can also instruct Zelta sync to only create a new snapshot if new data has been written to the source volume:
+You can also instruct Zelta sync to only create a new snapshot if new data has been written to the source dataset:
 ```sh
 zelta sync -sRd1 tank sink/Backups/tank
 ```
@@ -69,11 +69,11 @@ This example describes the process of performing moving a VM between twin hosts.
 
 In this example, we have a pair of twin hosts, `host1` and `host2`, with similar configurations:
 * `host1` has a pool called `ssd1` currently running a VM called `win11.belltower.atlantis2`.
-* `host2` has a pool called `ssd2`, with a hypervisor configuration which can also load a VM beneath this volume.
+* `host2` has a pool called `ssd2`, with a hypervisor configuration which can also load a VM beneath this dataset.
 * Virtual bridging configurations are identical between the systems, e.g., a bridge named `lan` is available on both systems linked to the same physical switch or VLAN.
-* An account called `twin` is on both systems with ssh access between the two systems and `zfs allow` permissions for `send,snapshot,hold,receive,mount,create,snapshot,readonly` and any local permission set on VM volume and sub volume.
+* An account called `twin` is on both systems with ssh access between the two systems and `zfs allow` permissions for `send,snapshot,hold,receive,mount,create,snapshot,readonly` and any local permission set on VM dataset and sub dataset.
 * Zelta will be installed for user `twin` on `host1`.
-* The VMs contain their configuration files within the VM's parent volume. If this is not the case in your setup, it's recommend the instance configurations be kept up to date on both twin hosts.
+* The VMs contain their configuration files within the VM's parent dataset. If this is not the case in your setup, it's recommend the instance configurations be kept up to date on both twin hosts.
 * In this example we'll use `vm stop` and `vm start` as the names of our control scripts which start and stop the hypervisor process.
 
 Review the list above and be sure to double check `ssh` access for the `twin` user (preferably via key, without a password) and critical `zfs allow` permissions are set. You likely will need `compress,volmode,recordsize` or other permissions to replicate a variety of VMs. No destructive permissions are required for the proposed workflow.
@@ -132,7 +132,7 @@ sudo vm start win11.belltower.atlantis2
 
 ### Conclusion
 
-Using the `readonly` flag or unmounting volumes before the final sync ensure that syncing can be performed between hosts without requiring a `zfs rollback`. Consider adding VM control scripts including `readonly` checks to ensure this is maintained in a disciplined way by your system administrators.
+Using the `readonly` flag or unmounting datasets before the final sync ensure that syncing can be performed between hosts without requiring a `zfs rollback`. Consider adding VM control scripts including `readonly` checks to ensure this is maintained in a disciplined way by your system administrators.
 
 After performing the first sync, using `zelta sync` or `zelta policy` to continue frequent replication between hosts will further reduce the time and stress required to perform these actions. We recommend process be implemented in addition to, not a replacement for, your overall local and remote backup procedures.
 
@@ -299,4 +299,4 @@ LetsGo
 Ideally we need a sentinel process to do a few more things.
 * Avoid overlapping of snapshotting and syncing jobs, e.g., `pgrep zfs || [run snapshot process]`
 * For additional backups servers, we'd want to skip replicating the continuous snapshots. To do this, we could add a snapshot prediction mechanism in Zelta.
-* Simplify resolution of "split brain" scenarios, or protect against snapshot writes when the instance is off on a given host, e.g., add readonly flags or unmount instance volumes not in use. 
+* Simplify resolution of "split brain" scenarios, or protect against snapshot writes when the instance is off on a given host, e.g., add readonly flags or unmount instance datasets not in use. 
