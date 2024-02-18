@@ -1,5 +1,3 @@
-# FAQ
-
 ### If my pool has a colon `:` in its name, how can I replicate it with Zelta?
 
 The first colon (before a `/` or space) will be interpreted as a host name. Prefix the hostname with **localhost:**, e.g., `localhost:my:pool:name`, and Zelta will do the right thing.
