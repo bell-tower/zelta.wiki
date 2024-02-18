@@ -1,6 +1,6 @@
 # Installation
 
-`install.sh`, when run as root, will copy most of Zelta's scripts to `/usr/local/share/zelta/` and the `zelta` shell wrapper to `/usr/local/bin/`. See the (FAQ)[https://github.com/bellhyve/zelta/wiki/Home-&-FAQ] for more information or per-user installation.
+`install.sh`, when run as root, will copy most of Zelta's scripts to `/usr/local/share/zelta/` and the `zelta` shell wrapper to `/usr/local/bin/`.
 
 ```sh
 git clone https://github.com/bellhyve/zelta.git
@@ -8,8 +8,10 @@ cd zelta
 sudo sh ./install.sh
 ```
 
+Omit `sudo` to install Zelta scripts for the current user. The script will let you know what was copied and how to configure your environment.
 
-## Quick Start: Back up your computer
+
+# Quick Start: Back up your computer
 
 In this example, we have an OS installed with a ZFS pool called `zroot`. After attaching a new blank drive to the system, we detect a new drive as `da2`. We can create a blank pool called `backups` with a command such as `zpool create backups da2`.
 
