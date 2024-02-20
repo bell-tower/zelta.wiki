@@ -1,3 +1,5 @@
+This document will help you get started with Zelta. See Use Case Examples, the man page drafts, or the point of use documentation in the .example configuration files or `zfs usage` for further details.
+
 # What can Zelta help you do?
 - Make a local backup and keep it up to date
 - Make sure all of your backups are up to date
@@ -9,16 +11,18 @@
 - Export policy data into Grafana
 
 # Terminology
-There are some ambiguities and vagaries in the language surrounding ZFS and backups in general. Here are some clarifications for terms used throughout Zelta's documentation. Please open an Issue or let us know if we get something wrong.
-- **Archives:** *Static* backups that don't need to be updated incrementally, e.g., decommissioned VMs
-- **Backups:** Offline copies that are expected to receive further replication jobs
-- **Dataset:** A ZFS volume or filesystem, but not a snapshot unless specified
+There are some ambiguities in the language surrounding ZFS and backups in general. Here are some clarifications for terms used throughout Zelta's documentation. Please open an Issue or let us know if you can recommend clearer language.
+- **Archives:** *Static* replicas that don't need to be updated incrementally, e.g., decommissioned VMs
+- **Backups:** Replicas that are expected to receive further replication jobs
+- **Dataset:** A ZFS volume or filesystem (not a snapshot unless specified)
 - **Match:** The most recent common snapshot between two replicas
+- **Replica:** A copy of a ZFS tree used for a backup, archive, or failover standby 
 - **Tree:** A dataset and its children
-- **Stub:** The relative child dataset name when comparing two replicas, similar to a relative directory path.
+- **Stub:** The relative child dataset name when comparing two replicas, similar to a relative directory path, e.g., given a tree containing `copy1/x/y` and its replica `copy2`, both would contain a top level stub plus stubs `x` and `x/y`.
 To get the most out of Zelta, there are other concepts you should understand.
 General ZFS terms: *clone, filesystem, permissions, pool, properties, volume, replication, snapshot*.  
 General disaster recovery terms: *redundancy versus backups, incremental vs full backups, redundancy vs backups, RPO, RTO*.  
+
 
 # Installation
 
