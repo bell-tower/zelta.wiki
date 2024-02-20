@@ -1,13 +1,21 @@
 # What can Zelta help you do?
 - Make a local backup and keep it up to date
-- Make sure a backup is up to date
-- Make backup of remote systems
-- Migrate data to a new host as quickly as possible
-- Keep a large number of backups up to date
-- Compare two large backup sets
-- Set up a two-way failover system
+- Make sure all of your backups are up to date
+- Make backups of remote systems
+- Migrate data between hosts as quickly as possible
+- Keep a large number of backups up to date automatically
+- Manage a two-way failover system
 - Alert you when something has gone wrong
 - Export policy data into Grafana
+
+# Terminology
+There are some ambiguities and vagaries in the language surrounding ZFS and backups in general. Here are some clarifications for terms used throughout Zelta's documentation. Please open an Issue or let us know if we get something wrong.
+- **Archives:** Copies that no longer need to be updated incrementally, e.g., decommissioned VMs and filesystems
+- **Backups:** Copies that aren't in use and are expected to receive further replication jobs
+- **Dataset:** A ZFS volume or filesystem (not a snapshot unless specified)
+- **Tree:** A dataset and all of its children; Zelta performs most all actions on trees unless limited
+- **RPO:** Recovery point objective; the longest acceptable time period of data that could be lost in a failure event.
+- **RTO:** Recovery time objective; the longest acceptable amount of time that data could be offline in a failure event.
 
 # Installation
 
