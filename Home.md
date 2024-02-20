@@ -1,14 +1,13 @@
-# What can Zelta do?
-Below, I'll use the term "tree" to mean a recursive tree of ZFS datasets (filesystems and volumes).
-### Make a local backup and keep it up to date
-### Make sure a backup is up to date
-### Make backup of remote systems
-### Migrate data to a new host as quickly as possible
-### Keep a large number of backups up to date
-### Compare two large backup sets
-### Set up a two-way failover system
-### Alert you when something has gone wrong
-### Export policy data into Grafana
+# What can Zelta help you do?
+- Make a local backup and keep it up to date
+- Make sure a backup is up to date
+- Make backup of remote systems
+- Migrate data to a new host as quickly as possible
+- Keep a large number of backups up to date
+- Compare two large backup sets
+- Set up a two-way failover system
+- Alert you when something has gone wrong
+- Export policy data into Grafana
 
 # Installation
 
