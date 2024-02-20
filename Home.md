@@ -10,12 +10,15 @@
 
 # Terminology
 There are some ambiguities and vagaries in the language surrounding ZFS and backups in general. Here are some clarifications for terms used throughout Zelta's documentation. Please open an Issue or let us know if we get something wrong.
-- **Archives:** Copies that no longer need to be updated incrementally, e.g., decommissioned VMs and filesystems
-- **Backups:** Copies that aren't in use and are expected to receive further replication jobs
-- **Dataset:** A ZFS volume or filesystem (not a snapshot unless specified)
-- **Tree:** A dataset and all of its children; Zelta performs most all actions on trees unless limited
-- **RPO:** Recovery point objective; the longest acceptable time period of data that could be lost in a failure event.
-- **RTO:** Recovery time objective; the longest acceptable amount of time that data could be offline in a failure event.
+- **Archives:** *Static* backups that don't need to be updated incrementally, e.g., decommissioned VMs
+- **Backups:** Offline copies that are expected to receive further replication jobs
+- **Dataset:** A ZFS volume or filesystem, but not a snapshot unless specified
+- **Match:** The most recent common snapshot between two replicas
+- **Tree:** A dataset and its children
+- **Stub:** The relative child dataset name when comparing two replicas, similar to a relative directory path.
+To get the most out of Zelta, there are other concepts you should understand.
+General ZFS terms: *clone, filesystem, permissions, pool, properties, volume, replication, snapshot*.  
+General disaster recovery terms: *redundancy versus backups, incremental vs full backups, redundancy vs backups, RPO, RTO*.  
 
 # Installation
 
