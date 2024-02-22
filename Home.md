@@ -19,8 +19,11 @@ There are some ambiguities in the language surrounding ZFS and backups in genera
 - **Replica:** A copy of a ZFS tree used for a backup, archive, or failover standby 
 - **Tree:** A dataset and its children
 - **Stub:** The relative child dataset name when comparing two replicas, similar to a relative directory path, e.g., given a tree containing `copy1/x/y` and its replica `copy2`, both would contain a top level stub plus stubs `x` and `x/y`.
+
 To get the most out of Zelta, there are other concepts you should understand.
+
 General ZFS terms: *clone, filesystem, permissions, pool, properties, volume, replication, snapshot*.  
+
 General disaster recovery terms: *redundancy versus backups, incremental vs full backups, redundancy vs backups, RPO, RTO*.  
 
 
