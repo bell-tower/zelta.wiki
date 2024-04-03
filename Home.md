@@ -1,3 +1,6 @@
+# This document is being moved to the [Zelta Wiki](https://zelta.space).
+
+
 This document will help you get started with Zelta. See Use Case Examples, the man page drafts, or the point of use documentation in the .example configuration files or `zfs usage` for further details.
 
 # What can Zelta help you do?
